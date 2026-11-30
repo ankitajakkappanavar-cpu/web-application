@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Portfolio Builder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      color: #222;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { text-align: center; color: #4b4b91; }
+    .main {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      max-width: 1100px;
+      margin: 20px auto;
+    }
+    .box {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px #00000012;
+      width: 50%;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 9px;
+      margin: 6px 0 12px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-family: Arial, sans-serif;
+    }
+    textarea { min-height: 75px; }
+    button {
+      background: #5656a5;
+      color: white;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 4px 3px 4px 0;
+    }
+    button:hover { background: #393975; }
+    .remove { background: #d9534f; }
+    .skill {
+      display: inline-block;
+      background: #e5e5ff;
+      color: #33336f;
+      padding: 7px 10px;
+      margin: 5px;
+      border-radius: 20px;
+    }
+    .project {
+      border: 1px solid #ddd;
+      padding: 12px;
+      border-radius: 7px;
+      margin: 12px 0;
+    }
+    .preview-title { color: #5656a5; border-bottom: 1px solid #ddd; padding-bottom: 7px; }
+    .small-note { color: #777; font-size: 13px; }
+    @media(max-width: 750px) {
+      .main { flex-direction: column; }
+      .box { width: 100%; }
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      h1, #editor, .small-note, .print-button { display: none; }
+      .main { display: block; margin: 0; }
+      #preview { width: 100%; box-shadow: none; }
+      button { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <h1>My Portfolio Builder</h1>
+
+  <div class="main">
+    <!-- Form where portfolio information is entered -->
+    <section class="box" id="editor">
+      <h2>Enter Your Details</h2>
+
+      <label for="studentName">Name</label>
+      <input id="studentName" placeholder="Enter your name">
+
+      <label for="aboutMe">Short Bio</label>
+      <textarea id="aboutMe" placeholder="Write a few lines about yourself"></textarea>
+
+      <h3>Skills</h3>
+      <input id="newSkill" placeholder="Type a skill">
+      <button onclick="addSkill()">Add Skill</button>
+      <div id="skillList"></div>
+
+      <h3>Education</h3>
+      <textarea id="education" placeholder="Course, college, year, etc."></textarea>
+
+      <h3>Projects</h3>
+      <div id="projectForm"></div>
+      <button onclick="addProject()">Add Project</button>
+
+      <hr>
+      <button onclick="window.print()" class="print-button">Print Portfolio</button>
+      <button onclick="resetPage()" class="remove">Reset</button>
+      <p class="small-note">Fill in the details and the preview on the right will change.</p>
+    </section>
+
+    <!-- Portfolio preview -->
+    <section class="box" id="preview">
+      <h2 class="preview-title">My Portfolio</h2>
+      <h1 id="showName">Your Name</h1>
+      <p id="showBio">Your bio will appear here.</p>
+
+      <h2 class="preview-title">Skills</h2>
+      <div id="showSkills">No skills added yet.</div>
+
+      <h2 class="preview-title">Education</h2>
+      <p id="showEducation">Education details will appear here.</p>
+
+      <h2 class="preview-title">Projects</h2>
+      <div id="showProjects">Your projects will appear here.</div>
+    </section>
+  </div>
+
+  <script>
+    // Arrays store the skills and project details that we add.
+    let skills = [];
+    let projects = [];
+
+    // This function updates the skill list in both parts of the page.
+    function showSkills() {
+      let editorSkills = "";
+      let previewSkills = "";
+
+      for (let i = 0; i < skills.length; i++) {
+        editorSkills += `<span class="skill">${skills[i]}
+          <button class="remove" onclick="deleteSkill(${i})">x</button></span>`;
+        previewSkills += `<span class="skill">${skills[i]}</span>`;
+      }
+
+      document.getElementById("skillList").innerHTML = editorSkills;
+      document.getElementById("showSkills").innerHTML =
+        previewSkills || "No skills added yet.";
+    }
+
+    // Add a skill if the input is not empty.
+    function addSkill() {
+      let skillInput = document.getElementById("newSkill");
+      let skill = skillInput.value.trim();
+
+      if (skill !== "") {
+        skills.push(skill);
+        skillInput.value = "";
+        showSkills();
+      }
+    }
+
+    // Remove a skill using its position in the array.
+    function deleteSkill(index) {
+      skills.splice(index, 1);
+      showSkills();
+    }
+
+    // Add an empty project form so the user can fill it in.
+    function addProject() {
+      projects.push({ title: "", description: "" });
+      showProjectForms();
+      showProjects();
+    }
+
+    // Display the project forms in the editor.
+    function showProjectForms() {
+      let forms = "";
+
+      for (let i = 0; i < projects.length; i++) {
+        forms += `<div class="project">
+          <h4>Project ${i + 1}</h4>
+          <label>Project Name</label>
+          <input value="${projects[i].title}" oninput="updateProject(${i}, 'title', this.value)">
+          <label>Description</label>
+          <textarea oninput="updateProject(${i}, 'description', this.value)">${projects[i].description}</textarea>
+          <button class="remove" onclick="deleteProject(${i})">Remove Project</button>
+        </div>`;
+      }
+
+      document.getElementById("projectForm").innerHTML = forms;
+    }
+
+    // Save changes made in a project input.
+    function updateProject(index, field, value) {
+      projects[index][field] = value;
+      showProjects();
+    }
+
+    // Delete a project.
+    function deleteProject(index) {
+      projects.splice(index, 1);
+      showProjectForms();
+      showProjects();
+    }
+
+    // Show the project details in the portfolio preview.
+    function showProjects() {
+      let output = "";
+
+      for (let i = 0; i < projects.length; i++) {
+        if (projects[i].title || projects[i].description) {
+          output += `<div class="project">
+            <h3>${projects[i].title}</h3>
+            <p>${projects[i].description}</p>
+          </div>`;
+        }
+      }
+
+      document.getElementById("showProjects").innerHTML =
+        output || "Your projects will appear here.";
+    }
+
+    // Listen for changes in the name, bio and education fields.
+    document.getElementById("studentName").addEventListener("input", function() {
+      document.getElementById("showName").textContent = this.value || "Your Name";
+    });
+
+    document.getElementById("aboutMe").addEventListener("input", function() {
+      document.getElementById("showBio").textContent = this.value || "Your bio will appear here.";
+    });
+
+    document.getElementById("education").addEventListener("input", function() {
+      document.getElementById("showEducation").textContent = this.value || "Education details will appear here.";
+    });
+
+    // Clear the form and start again.
+    function resetPage() {
+      document.getElementById("studentName").value = "";
+      document.getElementById("aboutMe").value = "";
+      document.getElementById("education").value = "";
+      document.getElementById("newSkill").value = "";
+
+      skills = [];
+      projects = [];
+
+      document.getElementById("showName").textContent = "Your Name";
+      document.getElementById("showBio").textContent = "Your bio will appear here.";
+      document.getElementById("showEducation").textContent = "Education details will appear here.";
+
+      showSkills();
+      showProjectForms();
+      showProjects();
+    }
+
+    // Start with one project box ready to fill in.
+    addProject();
+    showSkills();
+  </script>
+</body>
+</html>
